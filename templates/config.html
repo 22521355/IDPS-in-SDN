@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Configuration - SDN IDPS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-gear me-2"></i>Configuration</h2>
+        <p class="text-muted">Cấu hình các tham số hệ thống IDPS</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Detection Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-search me-2"></i>Detection Settings</h5>
+            </div>
+            <div class="card-body">
+                <form id="config-form">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Minimum Packets for Detection</label>
+                            <input type="number" class="form-control" id="detection_min_packets" min="1" max="1000">
+                            <small class="text-muted">Số packet tối thiểu để bắt đầu phân tích</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Minimum Duration (seconds)</label>
+                            <input type="number" class="form-control" id="detection_min_duration" min="0.1" max="60" step="0.1">
+                            <small class="text-muted">Thời gian tồn tại tối thiểu của flow để phân tích</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Detection Interval (seconds)</label>
+                            <input type="number" class="form-control" id="detection_interval" min="1" max="300" step="0.5">
+                            <small class="text-muted">Khoảng thời gian giữa các lần phân tích</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confidence Threshold (%)</label>
+                            <input type="number" class="form-control" id="confidence_threshold" min="1" max="100">
+                            <small class="text-muted">Ngưỡng tin cậy để xác định tấn công</small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Rate Limit Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-speedometer me-2"></i>Rate Limit Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Rate Limit (kbps)</label>
+                        <input type="number" class="form-control" id="rate_limit_kbps" min="1" max="10000">
+                        <small class="text-muted">Giới hạn băng thông cho traffic nghi ngờ</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Idle Timeout (seconds)</label>
+                        <input type="number" class="form-control" id="idle_timeout" min="1" max="300">
+                        <small class="text-muted">Thời gian timeout cho flow không hoạt động</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary" onclick="saveConfig()">
+                <i class="bi bi-check-lg me-1"></i>Save Configuration
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="loadConfig()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Reset to Current
+            </button>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- System Status -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>System Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span>Controller</span>
+                        <span class="badge bg-success" id="status-controller">Online</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span>ML Model</span>
+                        <span class="badge bg-success" id="status-model">Loaded</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span>WebSocket</span>
+                        <span class="badge bg-success" id="status-websocket">Connected</span>
+                    </div>
+                </div>
+                <hr>
+                <button class="btn btn-outline-info btn-sm w-100" onclick="checkHealth()">
+                    <i class="bi bi-activity me-1"></i>Check Health
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Active Flows</span>
+                        <strong id="quick-flows">0</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Blocked Flows</span>
+                        <strong id="quick-blocked">0</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Attacks Detected</span>
+                        <strong id="quick-attacks">0</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/config.js') }}"></script>
+{% endblock %}

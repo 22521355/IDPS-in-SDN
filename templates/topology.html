@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Network Topology - SDN IDPS{% endblock %}
+
+{% block extra_css %}
+<script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"></script>
+<style>
+    #topology-container {
+        height: 600px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-share me-2"></i>Network Topology</h2>
+                <p class="text-muted">Sơ đồ mạng SDN với các switch và host</p>
+            </div>
+            <div>
+                <button class="btn btn-outline-danger" onclick="clearTopologyData()">
+                    <i class="bi bi-trash me-1"></i>Clear Data
+                </button>
+                <button class="btn btn-outline-secondary" onclick="resetTopology()">
+                    <i class="bi bi-arrows-angle-expand me-1"></i>Reset View
+                </button>
+                <button class="btn btn-primary" onclick="refreshTopology()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Topology Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <i class="bi bi-hdd-network text-primary display-5"></i>
+                <h3 class="mt-2 mb-0 text-primary" id="switch-count">0</h3>
+                <small class="text-muted">Switches</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <i class="bi bi-pc-display text-success display-5"></i>
+                <h3 class="mt-2 mb-0 text-success" id="host-count">0</h3>
+                <small class="text-muted">Hosts</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-info">
+            <div class="card-body text-center">
+                <i class="bi bi-link-45deg text-info display-5"></i>
+                <h3 class="mt-2 mb-0 text-info" id="link-count">0</h3>
+                <small class="text-muted">Switch Links</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Topology Visualization -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-diagram-2 me-2"></i>Network Graph</h5>
+    </div>
+    <div class="card-body p-0">
+        <div id="topology-container"></div>
+    </div>
+    <div class="card-footer">
+        <div class="row">
+            <div class="col-md-6">
+                <small class="text-muted">
+                    <span class="badge bg-primary me-2">Switch</span>
+                    <span class="badge bg-success">Host</span>
+                </small>
+            </div>
+            <div class="col-md-6 text-end">
+                <small class="text-muted">Drag to move, scroll to zoom</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Node Details -->
+<div class="card mt-4" id="node-details" style="display: none;">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Node Details</h5>
+    </div>
+    <div class="card-body" id="node-details-body">
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/topology.js') }}"></script>
+{% endblock %}

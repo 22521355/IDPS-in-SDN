@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Attack Alerts - SDN IDPS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-exclamation-triangle me-2"></i>Attack Alerts</h2>
+                <p class="text-muted">Lịch sử các cuộc tấn công đã phát hiện</p>
+            </div>
+            <div>
+                <button class="btn btn-outline-danger" onclick="clearAlerts()">
+                    <i class="bi bi-trash me-1"></i>Clear All
+                </button>
+                <button class="btn btn-primary" onclick="refreshAlerts()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Alerts</h6>
+                        <h3 class="text-danger mb-0" id="total-alerts">0</h3>
+                    </div>
+                    <i class="bi bi-exclamation-octagon text-danger display-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Last 24 Hours</h6>
+                        <h3 class="text-warning mb-0" id="alerts-24h">0</h3>
+                    </div>
+                    <i class="bi bi-clock-history text-warning display-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Avg. Confidence</h6>
+                        <h3 class="text-info mb-0" id="avg-confidence">0%</h3>
+                    </div>
+                    <i class="bi bi-percent text-info display-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timing Metrics -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-stopwatch me-2"></i>Timing Metrics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-primary"><i class="bi bi-search me-1"></i>Detection Time</h6>
+                                <p class="text-muted small mb-2">Thời gian từ khi flow bắt đầu đến khi phát hiện tấn công</p>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Trung bình:</span>
+                                    <strong id="avg-detection-time">0 ms</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Min:</span>
+                                    <span id="min-detection-time">0 ms</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Max:</span>
+                                    <span id="max-detection-time">0 ms</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="text-success"><i class="bi bi-shield-check me-1"></i>Response Time</h6>
+                                <p class="text-muted small mb-2">Thời gian từ khi phát hiện (rate limit) đến khi block hoàn toàn</p>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Trung bình:</span>
+                                    <strong id="avg-response-time">0 ms</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Min:</span>
+                                    <span id="min-response-time">0 ms</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Max:</span>
+                                    <span id="max-response-time">0 ms</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Total Detections: <strong id="total-detections">0</strong>
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Total Blocks: <strong id="total-blocks">0</strong>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts Table -->
+<div class="card">
+    <div class="card-header">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <h5 class="mb-0"><i class="bi bi-list-check me-2"></i>Alert History</h5>
+            </div>
+            <div class="col-md-4">
+                <input type="text" class="form-control" id="alert-search" placeholder="Search by IP...">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" id="alert-filter">
+                    <option value="all">All Protocols</option>
+                    <option value="TCP">TCP</option>
+                    <option value="UDP">UDP</option>
+                    <option value="ICMP">ICMP</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="alerts-table">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th style="width: 150px;">Timestamp</th>
+                        <th>Message</th>
+                        <th style="width: 100px;">Confidence</th>
+                        <th style="width: 130px;">Timing</th>
+                        <th style="width: 120px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="alerts-body">
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No alerts recorded</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}

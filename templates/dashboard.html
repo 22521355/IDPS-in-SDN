@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SDN IDPS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+        <p class="text-muted">Tổng quan hệ thống phát hiện và ngăn chặn xâm nhập</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">Active Flows</h6>
+                        <h2 class="card-title mb-0" id="stat-flows">0</h2>
+                    </div>
+                    <i class="bi bi-diagram-3 display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">Total Packets</h6>
+                        <h2 class="card-title mb-0" id="stat-packets">0</h2>
+                    </div>
+                    <i class="bi bi-box-seam display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-warning text-dark h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-dark-50">Attacks Detected</h6>
+                        <h2 class="card-title mb-0" id="stat-attacks">0</h2>
+                    </div>
+                    <i class="bi bi-exclamation-triangle display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-danger text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">Blocked Flows</h6>
+                        <h2 class="card-title mb-0" id="stat-blocked">0</h2>
+                    </div>
+                    <i class="bi bi-shield-x display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Switches</h6>
+                        <h3 class="card-title mb-0" id="stat-switches">0</h3>
+                    </div>
+                    <i class="bi bi-hdd-network text-info display-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Flows Analyzed</h6>
+                        <h3 class="card-title mb-0" id="stat-analyzed">0</h3>
+                    </div>
+                    <i class="bi bi-search text-secondary display-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Rate Limited</h6>
+                        <h3 class="card-title mb-0" id="stat-rate-limited">0</h3>
+                    </div>
+                    <i class="bi bi-speedometer text-warning display-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Total Bytes</h6>
+                        <h3 class="card-title mb-0" id="stat-bytes">0 B</h3>
+                    </div>
+                    <i class="bi bi-cloud-arrow-down text-primary display-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Control-Plane Overhead (Dashboard) -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card border-secondary">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-cpu me-2"></i>Control-Plane Overhead</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="display-6 text-primary" id="cpu-usage-main">0%</div>
+                            <small class="text-muted">CPU Usage</small>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar bg-primary" id="cpu-progress-main" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="display-6 text-info" id="memory-usage-main">0 MB</div>
+                            <small class="text-muted">Memory (RAM)</small>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar bg-info" id="memory-progress-main" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="display-6 text-success" id="messages-per-sec-main">0</div>
+                            <small class="text-muted">Messages/sec</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="display-6 text-warning" id="total-messages-main">0</div>
+                            <small class="text-muted">Total Messages</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted">
+                            <i class="bi bi-arrow-up me-1"></i>Sent: <span id="messages-sent-main">0</span>
+                        </small>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">
+                            <i class="bi bi-arrow-down me-1"></i>Received: <span id="messages-received-main">0</span>
+                        </small>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>Uptime: <span id="uptime-main">0s</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Traffic Overview</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="trafficChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Detection Stats</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="detectionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Alerts -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Recent Alerts</h5>
+                <a href="/alerts" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="recent-alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Source IP</th>
+                                <th>Destination IP</th>
+                                <th>Protocol</th>
+                                <th>Confidence</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-alerts-body">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No alerts yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

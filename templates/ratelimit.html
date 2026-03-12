@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Rate Limited Flows - SDN IDPS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-speedometer me-2"></i>Rate Limited Flows</h2>
+                <p class="text-muted">Quản lý danh sách flow đang bị giới hạn tốc độ (Rate Limit)</p>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="refreshRateLimited()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-dark-50">Total Rate Limited</h6>
+                        <h2 class="mb-0" id="ratelimit-total">0</h2>
+                    </div>
+                    <i class="bi bi-speedometer display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50">Rate Limit (kbps)</h6>
+                        <h2 class="mb-0" id="rate-limit-value">100</h2>
+                    </div>
+                    <i class="bi bi-bar-chart-line display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-secondary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50">Known Attackers</h6>
+                        <h2 class="mb-0" id="known-attackers">0</h2>
+                    </div>
+                    <i class="bi bi-person-exclamation display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rate Limited Flows Table -->
+<div class="card">
+    <div class="card-header">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Rate Limited Flows List</h5>
+            </div>
+            <div class="col-md-6">
+                <input type="text" class="form-control" id="ratelimit-search" placeholder="Search by IP or Protocol...">
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="ratelimit-table">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Meter ID</th>
+                        <th>Source IP</th>
+                        <th>Destination IP</th>
+                        <th>Protocol</th>
+                        <th>Switch (DPID)</th>
+                        <th>Detected At</th>
+                        <th>Confidence</th>
+                        <th>Duration</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ratelimit-body">
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">No rate limited flows</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Info Card -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Thông tin về Rate Limiting</h5>
+    </div>
+    <div class="card-body">
+        <ul class="mb-0">
+            <li><strong>Rate Limiting</strong> là biện pháp giảm thiểu tạm thời, giới hạn băng thông của flow nghi ngờ là tấn công.</li>
+            <li>Nếu flow từ <strong>Known Attacker</strong> bị rate limit quá lâu (>10s), hệ thống sẽ tự động <strong>Block hoàn toàn</strong>.</li>
+            <li>Khi bạn <strong>Remove Rate Limit</strong>, flow sẽ được phép truyền tải bình thường trở lại.</li>
+            <li>Flow từ <strong>Victim IP</strong> (đã được đánh dấu là victim) sẽ không bị rate limit.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ratelimit.js') }}"></script>
+{% endblock %}

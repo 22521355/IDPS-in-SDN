@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}IP Lists - SDN IDPS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-list-check me-2"></i>IP Victim & Blacklist</h2>
+                <p class="text-muted mb-0">Theo dõi và quản lý các địa chỉ IP là victim (bị tấn công) và blacklist (attacker).</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" onclick="refreshIpLists()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0"><i class="bi bi-shield-check me-2 text-success"></i>Victim List</h5>
+                    <small class="text-muted">Traffic từ các IP này được bỏ qua tạm thời (TTL).</small>
+                </div>
+                <span class="badge bg-success" id="whitelist-count">0</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>IP</th>
+                                <th>Expires At</th>
+                                <th>TTL Remaining</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="whitelist-body">
+                            <tr><td colspan="4" class="text-center text-muted">No victim entries</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0"><i class="bi bi-shield-exclamation me-2 text-danger"></i>Attacker Blacklist</h5>
+                    <small class="text-muted">Danh sách IP từng bị đánh dấu là attacker.</small>
+                </div>
+                <span class="badge bg-danger" id="blacklist-count">0</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>IP</th>
+                                <th>First Seen</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blacklist-body">
+                            <tr><td colspan="3" class="text-center text-muted">No blacklist entries</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ip-lists.js') }}"></script>
+{% endblock %}
+
